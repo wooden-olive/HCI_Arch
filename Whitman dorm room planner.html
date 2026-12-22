@@ -1,0 +1,133 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Whitman dorm room planner</title>
+<meta name="claude:search" content="A navy and gold floor plan tool for Prentiss, Anderson and Lyman dorm rooms, opening on a home page with the creator’s project statement. Plans export as images. Dorm tabs show view-only sample layouts. Drag, rotate and add furniture on a scaled drafting plan or a 3D-style view, and save several layout projects. Includes hall details and amenities.">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f3ea;--paper:#fff;--ink:#0b2146;--line:#c9a227;--accent:#7d5c00;--navy:#0b2146;--gold:#f2bf30;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#07162f;--paper:#0f2448;--ink:#f6f1dc;--line:#8d7326;--accent:#f2bf30}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#07162f;--paper:#0f2448;--ink:#f6f1dc;--line:#8d7326;--accent:#f2bf30}
+[hidden]{display:none!important}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;display:flex;gap:8px;justify-content:space-between;align-items:flex-start;background:var(--navy);border-bottom:4px solid var(--gold);padding:10px 16px}nav{display:flex;flex-wrap:wrap;gap:4px}header button{background:transparent;color:#fff;border-color:transparent}header button[aria-pressed=true]{background:var(--gold);color:var(--navy)}header #build{border:2px solid var(--gold);color:var(--gold);font-weight:800;flex:none}header #build[aria-pressed=true]{color:var(--navy)}body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--navy);z-index:12}#home{max-width:700px;margin:auto}#home p{font-size:1.08rem;line-height:1.7}
+main h1{background:var(--navy);color:var(--gold);padding:14px 16px;border-bottom:5px solid var(--gold)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:16px}h1{font-size:2rem;font-weight:800;margin:8px 0}h2{margin:12px 0 4px}
+button,select,input{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);padding:6px 10px}
+button{cursor:pointer}button[aria-pressed=true]{background:var(--navy);color:var(--gold);border-color:var(--gold)}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;align-items:center}
+#photo{display:block;border:1.5px dashed var(--line);text-align:center;padding:14px;cursor:pointer}#photo img{max-width:100%;max-height:320px;display:block;margin:auto}
+details{background:var(--paper);border:1px solid var(--line);padding:10px;margin:10px 0}summary{cursor:pointer;font-weight:600}
+a{color:var(--accent)}svg{width:100%;height:auto;max-height:75vh;display:block}
+#plan{background:var(--paper);border:1px solid var(--line);touch-action:none}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:4px;text-align:left}
+</style></head><body>
+<header><nav id="tabs" aria-label="Pages"></nav><button id="build">Build a layout</button></header>
+<main>
+<section id="home"><h1>Whitman dorm room planner</h1>
+<p>As a senior Computer Science major at Whitman College with plans to pursue a career in the field of architecture after graduation, I wanted to combine my interests in technology, design, and spatial planning to create a resource that makes the transition to college housing easier for incoming students.</p>
+<p>Moving into a college dorm for the first time can be challenging, especially for students who have never had the opportunity to visit campus or see their assigned residence hall in person. Without knowing the room's layout, dimensions, or available space, it can be difficult to visualize how furniture and personal belongings will fit or determine what items are necessary to purchase before arriving on campus.</p>
+<p>This website was created to help simplify that process by providing incoming Whitman students with an interactive way to explore and plan their dorm room layouts before move-in day. By allowing students to customize room dimensions, arrange furniture, and experiment with different configurations, the goal is to make preparing for college housing a more accessible and less stressful experience.</p>
+<p>Ultimately, I hope this project bridges the gap between technology and architectural design while giving incoming students the tools and confidence to make their new space feel like home before they even arrive.</p></section>
+<section id="dormview" hidden><label id="photo"></label><div id="info"></div><h2>Sample layouts</h2><p>View only. To arrange your own room, choose Build a layout.</p><div id="samples" style="display:flex;flex-wrap:wrap;gap:16px"></div></section>
+<section id="builder" hidden><h2>Floor plan</h2><div class="row" id="bdorm"></div>
+<div class="row"><select id="proj" aria-label="Project"></select><input id="name" aria-label="Project name"><button id="new">New project</button><button id="dup">Duplicate</button><button id="keep">Save project</button><button id="del">Delete project</button><span id="kept" aria-live="polite"></span></div>
+<div class="row" id="rooms"></div>
+<div class="row">Room width (in)<input id="rw" type="number" min="90" max="300" style="width:80px">depth (in)<input id="rd" type="number" min="90" max="300" style="width:80px"><button id="view" aria-pressed="false">3D view</button></div>
+<div class="row" id="add"></div>
+<p id="req"></p>
+<svg id="plan" role="img" aria-label="Room floor plan"></svg>
+<div class="row"><button id="rot">Rotate</button><button id="rm">Remove item</button><button id="clear">Clear all but required furniture</button><button id="export" hidden>Export plan as image</button><span id="status" aria-live="polite"></span></div>
+<p>Drag furniture to move it. With an item selected, arrow keys nudge it, R rotates and Delete removes it. Red outlines mean two pieces overlap. The door position and swing are assumed.</p>
+<details><summary>Furniture measurements (inches)</summary><table id="sizes"></table></details>
+</section></main><script>
+const $=id=>document.getElementById(id);
+const F={bed:['Twin XL bed',82,40,18,'Yours'],twin:['Twin bed',77,40,18,'Estimate'],ward:['Wardrobe',36,24,72,'Yours'],desk:['Desk',42,24,30,'Yours'],chair:['Desk chair',22,22,30,'Yours'],shelf:['Bookshelf',30,12,48,'Estimate'],dresser:['Dresser',30,18,30,'Estimate'],fridge:['Mini fridge',19,20,33,'Estimate'],rug:['Rug',60,40,0,'Estimate']};
+const D={
+Prentiss:{about:'Historic hall for about 145 women-identifying and gender nonbinary students, with sorority wings. It sits between Cleveland Commons and Boyer Ave.',am:['Divided double (inner and outer rooms)','Movable furniture','Study rooms','Bike storage','TV lounge','Dance room','Spirituality room','Twin mattresses','Free laundry'],tour:'00c218fc09564c989b84fbe4c63773be',rooms:{'Front room':[144,132],'Back room':[144,120]},pin:[250,70]},
+Anderson:{about:'Traditional first-year hall for nearly 140 students, with views of Stanton Field and Cleveland Commons just steps away.',am:['Shared rooms','Moveable furniture','Gendered sections','Gender-inclusive restrooms','Study lounges','Game/TV lounge','Twin XL mattresses','Free laundry'],tour:'d3d99a666bdc4aa3865420dbf143dc17',rooms:{'Room':[180,144]},pin:[260,160]},
+Lyman:{about:'Close-knit house of nearly 90 mostly first-year students, connected to Jewett Hall, with sunset views over Ankeny Field.',am:['Divided double (inner and outer rooms)','Movable furniture','Gender-inclusive restrooms','Game/TV lounge','Newly renovated kitchen','Twin XL mattresses','Free laundry','Connected to Jewett Café'],tour:'7511af53386c4dd8b4cd49093d2ec8cc',rooms:{'Front room':[150,132],'Back room':[132,120]},pin:[80,90]}};
+const it=(t,x,y,r=0)=>({t,x,y,r});
+function start(d,r){const[w,h]=D[d].rooms[r];
+if(d=='Anderson')return[it('bed',0,0,1),it('bed',w-40,0,1),it('ward',0,h-24),it('ward',w-36,h-24),it('desk',46,0),it('desk',92,0),it('chair',56,28),it('chair',102,28)];
+return[it(d=='Prentiss'?'twin':'bed',0,0,1),it('ward',0,h-24),it('desk',w-24,0,1),it('chair',w-48,10)]}
+const count=(a,t)=>a.filter(i=>i.t==t).length;
+const make=(d,n)=>({name:n,dorm:d,rooms:Object.fromEntries(Object.keys(D[d].rooms).map(r=>[r,{size:[...D[d].rooms[r]],items:start(d,r)}]))});
+let S={projects:[],photos:{}};try{S=JSON.parse(localStorage.getItem('dorm'))||S}catch(e){}
+let tab='home',dorm='Prentiss',pi=0,room,sel=null,iso=false,drag=null;
+const save=()=>{try{localStorage.setItem('dorm',JSON.stringify(S))}catch(e){$('status').textContent='Couldn’t save in this browser.'}};
+const list=()=>S.projects.filter(p=>p.dorm==dorm),P=()=>list()[pi],R=()=>P().rooms[room];
+const dim=i=>{const f=F[i.t];return i.r%2?[f[2],f[1]]:[f[1],f[2]]};
+const clamp=i=>{const[w,h]=dim(i),[W,H]=R().size;i.x=Math.max(0,Math.min(W-w,Math.round(i.x)));i.y=Math.max(0,Math.min(H-h,Math.round(i.y)))};
+const btn=(box,label,on,fn)=>{const b=document.createElement('button');b.textContent=label;if(on!=null)b.setAttribute('aria-pressed',on);b.onclick=fn;box.append(b)};
+function page(){
+if(!list().length)S.projects.push(make(dorm,dorm+' layout 1'));
+pi=Math.min(pi,list().length-1);if(!D[dorm].rooms[room])room=Object.keys(D[dorm].rooms)[0];
+$('tabs').replaceChildren();btn($('tabs'),'Home',tab=='home',()=>go('home'));for(const d in D)btn($('tabs'),d,tab!='home'&&d==dorm,()=>{dorm=d;pi=0;go('dorm')});
+$('bdorm').replaceChildren();for(const d in D)btn($('bdorm'),d,d==dorm,()=>{dorm=d;pi=0;sel=null;page()});
+$('home').hidden=tab!='home';$('dormview').hidden=tab!='dorm';$('builder').hidden=tab!='build';$('build').setAttribute('aria-pressed',tab=='build');
+const src=S.photos[dorm];
+$('photo').innerHTML=(src?`<img src="${src}" alt="${dorm} example">Replace photo`:`Add a photo or screenshot of the ${dorm} page`)+'<input type="file" accept="image/*" hidden>';
+$('photo').querySelector('input').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,900/im.width);c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);S.photos[dorm]=c.toDataURL('image/jpeg',.8);page()};im.src=URL.createObjectURL(f)};
+const d=D[dorm],[px,py]=d.pin;
+$('info').innerHTML=`<h2>${dorm}</h2><p>${d.about}</p><p><a target="_blank" href="https://www.whitman.edu/life-at-whitman/residence-life/residence-halls">Whitman residence halls page</a> and <a target="_blank" href="https://momento360.com/e/uc/${d.tour}">360º tour</a></p>
+<details><summary>Location map and amenities</summary><svg viewBox="0 0 340 210" fill="currentColor" font-size="11"><path d="M0 25H340" stroke="currentColor" stroke-width="6" opacity=".25"/><text x="8" y="16">Boyer Ave</text>
+<g opacity=".25"><rect x="20" y="130" width="120" height="65"/><rect x="180" y="175" width="140" height="30"/></g><text x="45" y="165">Ankeny Field</text><text x="215" y="194">Stanton Field</text>
+<rect x="175" y="105" width="110" height="24" fill="none" stroke="currentColor"/><text x="180" y="121">Cleveland Commons</text><rect x="20" y="70" width="44" height="30" fill="none" stroke="currentColor"/><text x="23" y="88">Jewett</text>
+<circle cx="${px}" cy="${py}" r="9" style="fill:var(--accent)"/><text x="${px-22}" y="${py-13}" font-weight="800">${dorm}</text></svg>
+<p>Schematic only, not to scale: placement is approximate. <a target="_blank" href="https://www.whitman.edu/campus-map">Open the official campus map</a>.</p><ul>${d.am.map(a=>`<li>${a}</li>`).join('')}</ul></details>`;
+$('samples').innerHTML=Object.entries(d.rooms).map(([r,[W,H]])=>`<figure style="flex:1 1 280px;margin:0"><svg viewBox="-3 -3 ${W+6} ${H+6}" role="img" aria-label="${dorm} ${r} sample layout" style="background:var(--paper)"><rect width="${W}" height="${H}" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M${W/2-18} ${H}v-36a36 36 0 0 1 36 36" fill="none" stroke="var(--accent)" stroke-dasharray="3"/>${start(dorm,r).map(i=>{const[w,h]=dim(i);return`<rect x="${i.x}" y="${i.y}" width="${w}" height="${h}" fill="var(--paper)" stroke="var(--ink)"/><text x="${i.x+w/2}" y="${i.y+h/2+2}" font-size="${w<24?4:6}" text-anchor="middle" fill="var(--ink)">${F[i.t][0]}</text>`}).join('')}</svg><figcaption>${r}: ${W} × ${H} in (estimated)</figcaption></figure>`).join('');
+$('proj').replaceChildren(...list().map((p,n)=>new Option(p.name,n,false,n==pi)));$('name').value=P().name;
+$('rooms').replaceChildren();Object.keys(d.rooms).forEach(r=>btn($('rooms'),r,r==room,()=>{room=r;sel=null;page()}));
+[$('rw').value,$('rd').value]=R().size;$('kept').textContent='';
+const need=start(dorm,room);$('req').textContent='Required in this room: '+[...new Set(need.map(i=>i.t))].map(t=>count(need,t)+' × '+F[t][0].toLowerCase()).join(', ')+'.';draw();save()}
+function draw(){
+const s=$('plan'),[W,H]=R().size,a=R().items,c=.866;
+const pt=(x,y,z=0)=>iso?`${(x-y)*c},${(x+y)/2-z}`:`${x},${y}`;
+const poly=(q,fill,extra='')=>`<polygon points="${q.join(' ')}" fill="${fill}" stroke="var(--ink)" ${extra}/>`;
+s.setAttribute('viewBox',iso?`${-H*c-10} -85 ${(W+H)*c+20} ${(W+H)/2+100}`:`-12 -16 ${W+24} ${H+28}`);
+let o=poly([pt(0,0),pt(W,0),pt(W,H),pt(0,H)],'none','stroke-width="2"');
+if(iso)o+=poly([pt(0,0),pt(W,0),pt(W,0,84),pt(0,0,84)],'none')+poly([pt(0,0),pt(0,H),pt(0,H,84),pt(0,0,84)],'none');
+else{for(let x=12;x<W;x+=12)o+=`<path d="M${x} 0V${H}" stroke="var(--line)" stroke-width=".4"/>`;for(let y=12;y<H;y+=12)o+=`<path d="M0 ${y}H${W}" stroke="var(--line)" stroke-width=".4"/>`;
+o+=`<g fill="var(--ink)" font-size="7" text-anchor="middle"><text x="${W/2}" y="-5">${W} in</text><text transform="translate(-4 ${H/2}) rotate(-90)">${H} in</text></g><path d="M${W/2-18} ${H}v-36a36 36 0 0 1 36 36" fill="none" stroke="var(--accent)" stroke-dasharray="3"/>`}
+let hits=0;
+a.map((i,n)=>[i,n]).sort((p,q)=>(p[0].t!='rug')-(q[0].t!='rug')||(iso?p[0].x+p[0].y-q[0].x-q[0].y:0)).forEach(([i,n])=>{
+const[w,h]=dim(i),{x,y}=i,f=F[i.t],z=f[3];
+const bad=i.t!='rug'&&a.some(j=>{if(j==i||j.t=='rug')return false;const[u,v]=dim(j);return x<j.x+u&&j.x<x+w&&y<j.y+v&&j.y<y+h});if(bad)hits++;
+const ex=`stroke-width="${n==sel?2.5:.8}" style="${n==sel?'stroke:var(--accent)':bad?'stroke:red':''}"`,fill='var(--paper)';
+let g=iso?poly([pt(x,y+h),pt(x+w,y+h),pt(x+w,y+h,z),pt(x,y+h,z)],fill,ex)+poly([pt(x+w,y),pt(x+w,y+h),pt(x+w,y+h,z),pt(x+w,y,z)],'var(--line)',ex):'';
+g+=poly([pt(x,y,z),pt(x+w,y,z),pt(x+w,y+h,z),pt(x,y+h,z)],fill,ex+(iso?'':' fill-opacity=".85"'));
+if(!iso)g+=`<text x="${x+w/2}" y="${y+h/2+2}" font-size="${w<24?4:6}" text-anchor="middle" fill="var(--ink)">${f[0]}</text>`;
+o+=`<g data-n="${n}" style="cursor:move">${g}</g>`});
+s.innerHTML=o;$('status').textContent=(sel!=null?F[a[sel].t][0]+' selected. ':'')+(hits?'Some pieces overlap.':'')}
+const at=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform($('plan').getScreenCTM().inverse());
+$('plan').onpointerdown=e=>{const g=e.target.closest('[data-n]');sel=g?+g.dataset.n:null;if(g&&!iso){const p=at(e),i=R().items[sel];drag=[p.x-i.x,p.y-i.y];$('plan').setPointerCapture(e.pointerId)}draw()};
+$('plan').onpointermove=e=>{if(!drag)return;const p=at(e),i=R().items[sel];i.x=p.x-drag[0];i.y=p.y-drag[1];clamp(i);draw()};
+$('plan').onpointerup=$('plan').onpointercancel=()=>{drag=null;save()};
+const edit=fn=>{if(sel==null){$('status').textContent='Select a piece of furniture first.';return}fn(R().items[sel]);draw();save()};
+const rot=()=>edit(i=>{i.r^=1;clamp(i)}),rm=()=>{const i=sel!=null&&R().items[sel];if(i&&count(R().items,i.t)<=count(start(dorm,room),i.t)){$('status').textContent=F[i.t][0]+' is required in this room, so it stays.';return}edit(()=>{R().items.splice(sel,1);sel=null})};
+$('rot').onclick=rot;$('rm').onclick=rm;
+onkeydown=e=>{if(sel==null||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(m){e.preventDefault();edit(i=>{i.x+=m[0];i.y+=m[1];clamp(i)})}else if(e.key=='r')rot();else if(e.key=='Delete'||e.key=='Backspace')rm()};
+for(const t in F)btn($('add'),'Add '+F[t][0].toLowerCase(),null,()=>{const i=it(t,50,40);clamp(i);sel=R().items.push(i)-1;draw();save()});
+$('view').onclick=()=>{iso=!iso;$('view').setAttribute('aria-pressed',iso);draw()};
+for(const[id,k]of[['rw',0],['rd',1]])$(id).onchange=e=>{R().size[k]=Math.max(90,Math.min(300,+e.target.value||120));R().items.forEach(clamp);page()};
+$('proj').onchange=e=>{pi=+e.target.value;sel=null;page()};
+$('name').onchange=e=>{P().name=e.target.value.trim()||P().name;page()};
+const add=p=>{S.projects.push(p);pi=list().length-1;sel=null;page()};
+$('new').onclick=()=>add(make(dorm,dorm+' layout '+(list().length+1)));
+$('dup').onclick=()=>add({...structuredClone(P()),name:P().name+' copy'});
+let armed;$('del').onclick=e=>{const b=e.target;if(!armed){b.textContent='Confirm delete';armed=setTimeout(()=>{armed=0;b.textContent='Delete project'},3000);return}clearTimeout(armed);armed=0;b.textContent='Delete project';S.projects.splice(S.projects.indexOf(P()),1);pi=0;sel=null;page()};
+$('sizes').innerHTML='<tr><th>Item<th>Length<th>Width<th>Height<th>Source</tr>'+Object.values(F).map(f=>`<tr><td>${f.join('<td>')}</tr>`).join('');
+claude?.use?.('downloads')?.then(dl=>{if(!dl)return;$('export').hidden=false;$('export').onclick=()=>{
+sel=null;draw();const s=$('plan').cloneNode(true),v=$('plan').viewBox.baseVal,k=1600/Math.max(v.width,v.height),w=v.width*k,h=v.height*k;
+s.removeAttribute('id');s.setAttribute('width',w);s.setAttribute('height',h);s.setAttribute('font-family','Arial');
+const col={ink:'#0b2146',paper:'#fff',line:'#c9a227',accent:'#7d5c00'};
+const im=new Image(),name=P().name,title=`${name}: ${dorm}, ${room}, ${R().size.join(' x ')} in`;
+im.onload=()=>{const c=document.createElement('canvas'),g=c.getContext('2d');c.width=Math.max(w,900)+40;c.height=h+90;g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.fillStyle='#0b2146';g.font='bold 26px Arial';g.fillText(title,20,42,c.width-40);g.drawImage(im,20,70);
+c.toBlob(b=>dl.save({filename:name.replace(/[^\w -]/g,'')+' - '+room+'.png',data:b}).then(()=>$('status').textContent='Plan saved.').catch(e=>$('status').textContent=e.code=='declined'?'Export canceled.':'Couldn’t export the plan here.'))};
+im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(s).replace(/var\(--(\w+)\)/g,(m,n)=>col[n]))}});
+$('clear').onclick=()=>{const old=[...R().items];R().items=start(dorm,room).map(n=>{const k=old.findIndex(i=>i.t==n.t);return k<0?n:old.splice(k,1)[0]});R().items.forEach(clamp);sel=null;draw();save();$('status').textContent='Cleared. Only the required furniture is left.'};
+$('keep').onclick=()=>{try{localStorage.setItem('dorm',JSON.stringify(S));$('kept').textContent='Saved “'+P().name+'” in this browser.'}catch(e){$('kept').textContent='Couldn’t save in this browser. Export an image instead.'}};
+function go(t){tab=t;sel=null;page();scrollTo(0,0)}
+$('build').onclick=()=>go('build');
+page();
+</script></body></html>
